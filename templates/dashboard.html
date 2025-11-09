@@ -4,30 +4,30 @@
 
 {% block content %}
 <div class="flex justify-between items-center mb-6">
-    <h1 class="text-3xl font-bold">Meus Anúncios</h1>
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">Meus Anúncios</h1>
     <a href="{{ url_for('add_vehicle') }}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300">Adicionar Veículo</a>
 </div>
 
-<div class="bg-white rounded-lg shadow-md p-6">
+<div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
     {% if vehicles %}
         <ul class="space-y-4">
             {% for vehicle in vehicles %}
-                <li class="flex items-center justify-between p-4 border rounded-lg">
+                <li class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
                     <div>
-                        <p class="font-bold text-lg">{{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.year }})</p>
-                        <p class="text-gray-600">R$ {{ "%.2f"|format(vehicle.price) }}</p>
+                        <p class="font-bold text-lg text-gray-800 dark:text-gray-100">{{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.year }})</p>
+                        <p class="text-gray-600 dark:text-gray-300">R$ {{ "%.2f"|format(vehicle.price) }}</p>
                     </div>
                     <div class="flex items-center space-x-4">
-                        <a href="{{ url_for('edit_vehicle', vehicle_id=vehicle.id) }}" class="text-blue-600 hover:underline">Editar</a>
+                        <a href="{{ url_for('edit_vehicle', vehicle_id=vehicle.id) }}" class="text-blue-600 hover:underline dark:text-blue-400">Editar</a>
                         <form action="{{ url_for('delete_vehicle', vehicle_id=vehicle.id) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir este veículo?');">
-                            <button type="submit" class="text-red-600 hover:underline">Excluir</button>
+                            <button type="submit" class="text-red-600 hover:underline dark:text-red-400">Excluir</button>
                         </form>
                     </div>
                 </li>
             {% endfor %}
         </ul>
     {% else %}
-        <p class="text-center text-gray-500">Você ainda não cadastrou nenhum veículo.</p>
+        <p class="text-center text-gray-500 dark:text-gray-400">Você ainda não cadastrou nenhum veículo.</p>
     {% endif %}
 </div>
 {% endblock %}

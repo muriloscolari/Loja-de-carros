@@ -10,6 +10,8 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=True)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
     first_login = db.Column(db.Boolean, default=True, nullable=False)
+    whatsapp_number = db.Column(db.String(20), nullable=True)
+    show_whatsapp = db.Column(db.Boolean, default=False, nullable=False)
     vehicles = db.relationship('Vehicle', backref='owner', lazy=True)
 
     def set_password(self, password):

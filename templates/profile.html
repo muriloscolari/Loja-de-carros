@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Meu Perfil{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-gray-100">Meu Perfil</h1>
+    
+    <form method="POST" action="{{ url_for('profile') }}">
+        <div class="mb-6">
+            <label for="whatsapp_number" class="block text-gray-700 dark:text-gray-200 font-bold mb-2">Número de WhatsApp</label>
+            <input type="tel" name="whatsapp_number" id="whatsapp_number" value="{{ current_user.whatsapp_number or '' }}" placeholder="(XX) XXXXX-XXXX" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Inclua o código do país e DDD. Ex: 5511999998888</p>
+        </div>
+
+        <div class="mb-6">
+            <label class="flex items-center text-gray-700 dark:text-gray-200">
+                <input type="checkbox" name="show_whatsapp" class="form-checkbox h-5 w-5 text-blue-600" {% if current_user.show_whatsapp %}checked{% endif %}>
+                <span class="ml-2">Exibir meu WhatsApp nos meus anúncios</span>
+            </label>
+        </div>
+
+        <div class="text-right">
+            <button type="submit" class="bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">Salvar Alterações</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,4 +1,5 @@
 import os
+from urllib.parse import quote
 from flask import Flask, render_template, redirect, url_for, request, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, current_user, login_required
@@ -27,6 +28,17 @@ def load_user(user_id):
 def index():
     vehicles = Vehicle.query.order_by(Vehicle.id.desc()).all()
     return render_template('index.html', vehicles=vehicles)
+
+@app.route('/vehicle/<int:vehicle_id>')
+def vehicle_detail(vehicle_id):
+    vehicle = Vehicle.query.get_or_404(vehicle_id)
+    
+    whatsapp_message = ""
+    if vehicle.owner.show_whatsapp and vehicle.owner.whatsapp_number:
+        message = f"Olá! O {vehicle.make} {vehicle.model} está disponível?"
+        whatsapp_message = quote(message)
+
+    return render_template('vehicle_detail.html', vehicle=vehicle, whatsapp_message=whatsapp_message)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -86,6 +98,25 @@ def logout():
 def dashboard():
     user_vehicles = Vehicle.query.filter_by(user_id=current_user.id).all()
     return render_template('dashboard.html', vehicles=user_vehicles)
+
+@app.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    if request.method == 'POST':
+        whatsapp_number = request.form.get('whatsapp_number')
+        show_whatsapp = request.form.get('show_whatsapp') == 'on'
+
+        # Remove caracteres não numéricos do número de telefone
+        if whatsapp_number:
+            whatsapp_number = ''.join(filter(str.isdigit, whatsapp_number))
+
+        current_user.whatsapp_number = whatsapp_number
+        current_user.show_whatsapp = show_whatsapp
+        db.session.commit()
+        flash('Seu perfil foi atualizado com sucesso!', 'success')
+        return redirect(url_for('profile'))
+
+    return render_template('profile.html')
 
 @app.route('/vehicle/add', methods=['GET', 'POST'])
 @login_required
