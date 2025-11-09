@@ -26,8 +26,49 @@ def load_user(user_id):
 # Rotas da Aplicação
 @app.route('/')
 def index():
-    vehicles = Vehicle.query.order_by(Vehicle.id.desc()).all()
-    return render_template('index.html', vehicles=vehicles)
+    # Obter parâmetros de filtro da URL
+    selected_make = request.args.get('make', '')
+    selected_model = request.args.get('model', '')
+    selected_year = request.args.get('year', '')
+    min_price = request.args.get('min_price', '')
+    max_price = request.args.get('max_price', '')
+
+    # Construir a consulta base
+    query = Vehicle.query
+
+    # Aplicar filtros
+    if selected_make:
+        query = query.filter(Vehicle.make == selected_make)
+    if selected_model:
+        query = query.filter(Vehicle.model == selected_model)
+    if selected_year:
+        query = query.filter(Vehicle.year == selected_year)
+    if min_price:
+        query = query.filter(Vehicle.price >= min_price)
+    if max_price:
+        query = query.filter(Vehicle.price <= max_price)
+
+    vehicles = query.order_by(Vehicle.id.desc()).all()
+
+    # Obter opções para os filtros
+    makes = sorted([make[0] for make in db.session.query(Vehicle.make).distinct().all()])
+    models = sorted([model[0] for model in db.session.query(Vehicle.model).distinct().all()])
+    years = sorted([year[0] for year in db.session.query(Vehicle.year).distinct().all()], reverse=True)
+
+    return render_template(
+        'index.html', 
+        vehicles=vehicles,
+        makes=makes,
+        models=models,
+        years=years,
+        selected_filters={
+            'make': selected_make,
+            'model': selected_model,
+            'year': selected_year,
+            'min_price': min_price,
+            'max_price': max_price
+        }
+    )
 
 @app.route('/vehicle/<int:vehicle_id>')
 def vehicle_detail(vehicle_id):
